@@ -8,6 +8,7 @@ use std::{
 
 use anyhow::Result;
 use clokwerk::{AsyncScheduler, Interval};
+use flate2::{Compression, GzBuilder};
 use log::{debug, error, info};
 use rpgpie::{
     certificate::Certificate,
@@ -134,7 +135,8 @@ fn list_leafs(acc: &mut Vec<String>, path: &str) -> Result<()> {
 fn archive(locations: &[String]) -> Result<()> {
     info!("Creating archive");
     let mut paths = Vec::new();
-    let mut b = Builder::new(File::create(BACKUP)?);
+    let mut b = Builder::new(GzBuilder::new().write(File::create(BACKUP)?, Compression::default()));
+    b.follow_symlinks(false);
 
     for loc in locations {
         list_leafs(&mut paths, loc)?;
